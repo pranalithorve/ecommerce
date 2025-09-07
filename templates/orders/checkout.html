@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+
+    <!-- Heading -->
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-gradient">
+            <i class="bi bi-box-seam me-2"></i> Checkout
+        </h2>
+        <p class="text-muted">Please fill in your shipping details and select a payment method.</p>
+    </div>
+
+    <form method="post" action="{% url 'orders:checkout' %}">
+        {% csrf_token %}
+
+        <!-- Shipping Information -->
+        <div class="card shadow-lg border-0 rounded-4 mb-4">
+            <div class="card-header bg-gradient bg-primary text-white rounded-top-4">
+                <h5 class="mb-0"><i class="bi bi-geo-alt-fill me-2"></i> Shipping Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="form-group mb-3">
+                    <label for="full_name" class="fw-semibold">Full Name</label>
+                    <input type="text" id="full_name" name="full_name" class="form-control form-control-lg"
+                           placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group mb-3">
+                    <label for="address" class="fw-semibold">Address</label>
+                    <textarea id="address" name="address" class="form-control form-control-lg"
+                              rows="3" placeholder="Enter your full address" required></textarea>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="city" class="fw-semibold">City</label>
+                        <input type="text" id="city" name="city" class="form-control form-control-lg"
+                               placeholder="Your city" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="postal_code" class="fw-semibold">Postal Code</label>
+                        <input type="text" id="postal_code" name="postal_code" class="form-control form-control-lg"
+                               placeholder="e.g. 560001" required>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="card shadow-lg border-0 rounded-4 mb-4">
+            <div class="card-header bg-gradient bg-success text-white rounded-top-4">
+                <h5 class="mb-0"><i class="bi bi-credit-card-fill me-2"></i> Payment Method</h5>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <select name="payment_method" class="form-select form-select-lg" required>
+                        <option value="">-- Select Payment Method --</option>
+                        <option value="cod">💵 Cash on Delivery</option>
+                        <option value="card">💳 Credit/Debit Card</option>
+                        <option value="upi">📱 UPI</option>
+                        <option value="netbanking">🏦 Net Banking</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checkout Actions -->
+        <div class="d-flex justify-content-between mt-4">
+            <a href="{% url 'cart:cart_detail' %}" class="btn btn-outline-danger btn-lg shadow-sm">
+                <i class="bi bi-arrow-left-circle me-2"></i> Back to Cart
+            </a>
+            <button type="submit" class="btn btn-gradient btn-lg shadow px-4">
+                <i class="bi bi-check-circle-fill me-2"></i> Proceed to Confirmation
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Gradient Styling -->
+<style>
+.text-gradient {
+    background: linear-gradient(45deg, #ff6f61, #ffcc70);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.btn-gradient {
+    background: linear-gradient(90deg, #36d1dc, #5b86e5);
+    color: white;
+    border: none;
+}
+.btn-gradient:hover {
+    background: linear-gradient(90deg, #5b86e5, #36d1dc);
+    color: #fff;
+}
+</style>
+{% endblock %}

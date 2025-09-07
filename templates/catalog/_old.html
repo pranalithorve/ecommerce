@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %} Products {% endblock %}
+{% block content %} 
+    <h1>Products</h1>
+   <form method="get"><input name="q" placeholder="Search..." value="{{ request.GET.q }}"> </form>
+   <nav>
+    <a href="{% url 'catalog:product_list' %}">All</a>v
+    {% for c in catagories %}  <a href="{{ c.get_absolute_url }}">{{ c.name }}</a>  {% endfor %}
+   </nav>
+   <div class="grid">
+    {% for p in products %}
+    <article>
+        <header><a href="{{ p.get_absolute_url }}"><strong>{{ p.name }}</strong></a></header>
+         {% if p.image %} 
+        <img src="{{ p.image.url }}" alt="{{ p.name }}">
+          {% endif %}
+          <p> Rs. {{ p.price }}</p>
+          <footer><a href="{{ p.get_absolute_url }}">View</a></footer>
+    </article>
+    {% empty %}
+    <p>No Products.</p>
+    {% endfor %}
+   </div>
+
+{% endblock %}

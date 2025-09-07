@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="order-list">
+  {% for order in orders%}
+  <div class="order-card">
+    <div class="order-header">
+      <div>
+        <strong>Order #{{ order.id }}</strong>
+        • Placed on {{ order.created|date:"M d, Y H:i" }}
+      </div>
+      <div class="order-status">
+        Status: <span>{{ order.get_status_display }}</span>
+      </div>
+    </div>
+
+    <div class="order-body">
+      <h3>Items</h3>
+      {% for item in order.items.all %}
+        <div class="order-item">
+          <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+          <div class="item-details">
+            <p class="item-name">{{ item.product.name }}</p>
+            <p>Qty: {{ item.quantity }}</p>
+            <p>Price: ₹{{ item.price }}</p>
+            <a href="{% url 'catalog:product_detail_by_id' item.product.id %}" class="btn small">Buy Again</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="order-footer">
+      <div>
+        <p><strong>Total:</strong> ₹{{ order.get_total_cost }}</p>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" name="repeat_order" class="btn">Repeat Order</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<style>
+.order-list {
+  max-width: 900px;
+  margin: 2rem auto;
+  font-family: Arial, sans-serif;
+}
+.order-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  background: #1e1e1e; /* black background */
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+.order-header, .order-footer {
+  padding: 1rem;
+  background: #70AE98; /* teal */
+  color: #000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.order-body {
+  padding: 1rem;
+}
+.order-item {
+  display: flex;
+  gap: 1rem;
+  border-bottom: 1px solid #444;
+  padding: 0.8rem 0;
+}
+.order-item:last-child {
+  border-bottom: none;
+}
+.order-item img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.item-details {
+  flex: 1;
+}
+.item-name {
+  font-weight: bold;
+  margin-bottom: 0.3rem;
+}
+.order-status span {
+  color: #004d40; /* darker teal-green for status */
+  font-weight: bold;
+}
+.btn {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: #0073e6;
+  color: #fff;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: 0.3s;
+}
+.btn:hover {
+  background: #005bb5;
+}
+.btn.small {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.85rem;
+}
+</style>
+{% endblock %}

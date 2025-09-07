@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="order-detail">
+  <h2>Order #{{ order.id }}</h2>
+  <p><strong>Status:</strong> {{ order.get_status_display }}</p>
+  <p><strong>Created On:</strong> {{ order.created|date:"M d, Y H:i" }}</p>
+  <h4>Payment Summary</h4>
+  {% if order.payments.all %}
+  {% for payment in order.payments.all %}
+  <p><strong>Method:</strong> {{ payment.get_method_display }}</p>
+  <p><strong>Amount:</strong> ₹{{ payment.amount }}</p>
+  <p><strong>Status:</strong> {{ payment.status }}</p>
+  {% if payment.details %}
+  <p><strong>Reference:</strong> {{ payment.details }}</p>
+  {% endif %}
+  {% endfor %}
+  {% else %}
+  <p>No payment information found.</p>
+  {% endif %}
+  <h3>Items</h3>
+  <ul class="order-items">
+    {% for item in order.items.all %}
+    <li>
+      <div>
+        <strong>{{ item.product.name }}</strong>
+        (x{{ item.quantity }}) — ₹{{ item.price }}
+      </div>
+      <form method="post" action="{% url 'catalog:product_detail_by_id' item.product.id %}">
+        {% csrf_token %}
+        <button type="submit">Buy Again</button>
+      </form>
+    </li>
+    {% empty %}
+    <li>No items found for this order.</li>
+    {% endfor %}
+  </ul>
+
+  <h3>Total: ₹{{ order.total_amount }}</h3>
+
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" name="repeat_order">Repeat Order</button>
+  </form>
+</div>
+{% endblock %}

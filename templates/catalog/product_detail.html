@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %} {{ product.name }} {% endblock %}
+{% block content %} 
+    <h2>{{ product.name }}</h2>
+    {% if product.image %} 
+        <img src="{{ product.image.url }}" alt="{{ product.name }}" style="max-width: 300px;">
+    {% endif %}
+    <p>{{ product.description }}</p>
+    <p><strong>Rs. {{ product.price }}</strong></p>
+    <form action="{% url 'cart:cart_add' product.id %}" method="post" style="margin-top:10px;">
+    {% csrf_token %}
+    
+    <input type="number" name="quantity" value="1" min="1" max="20">
+    <input type="hidden" name="override" value="False">
+    
+    <button type="submit" style="padding: 8px 12px; background: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer;">
+        Add to Cart
+    </button>
+    </form>
+
+{% endblock %}

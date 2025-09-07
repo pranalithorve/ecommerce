@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+{% block title %}Your Cart{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --bg: #0b0b0c;
+    --text: #eaeaec;
+    --muted: #a1a1aa;
+    --card: #15151a;
+    --ring: #2c2c33;
+    --accent: #4f46e5;
+    --accent-2: #22c55e;
+    --danger: #ef4444;
+  }
+
+  [data-theme="light"] {
+    --bg: #f6f7fb;
+    --text: #17171a;
+    --muted: #4b5563;
+    --card: #ffffff;
+    --ring: #e5e7eb;
+    --accent: #4338ca;
+    --accent-2: #16a34a;
+    --danger: #dc2626;
+  }
+
+  .cart-wrap {
+    background: var(--bg);
+    color: var(--text);
+    padding: 1rem;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--ring);
+    border-radius: 16px;
+    padding: 1rem;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .18);
+  }
+
+  .cart-title {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin: 0 0 1rem;
+  }
+
+  .cart-title .pill {
+    font-size: .85rem;
+    color: var(--muted);
+    padding: .2rem .6rem;
+    border: 1px solid var(--ring);
+    border-radius: 999px;
+  }
+
+  table.cart {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--ring);
+  }
+
+  .cart thead th {
+    text-align: left;
+    padding: .9rem 1rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, .04);
+    border-bottom: 1px solid var(--ring);
+    color: var(--muted);
+  }
+
+  .cart tbody td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--ring);
+    vertical-align: middle;
+  }
+
+  .product-cell {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+  }
+
+  .product-cell img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--ring);
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  .price,
+  .total {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .qty-badge {
+    display: inline-block;
+    min-width: 2.2rem;
+    text-align: center;
+    padding: .35rem .6rem;
+    border: 1px solid var(--ring);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .04);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .55rem .9rem;
+    border-radius: 10px;
+    border: 1px solid var(--ring);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .btn-accent {
+    background: var(--accent);
+    border-color: transparent;
+    color: white;
+  }
+
+  .btn-green {
+    background: var(--accent-2);
+    border-color: transparent;
+    color: white;
+  }
+
+  .btn-danger {
+    background: var(--danger);
+    border-color: transparent;
+    color: white;
+  }
+
+  .btn-ghost {
+    background: transparent;
+  }
+
+  .summary {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .totals {
+    border: 1px solid var(--ring);
+    border-radius: 14px;
+    padding: .9rem 1rem;
+    min-width: 260px;
+    background: rgba(255, 255, 255, .04);
+  }
+
+  .totals .row {
+    display: flex;
+    justify-content: space-between;
+    margin: .35rem 0;
+    color: var(--muted);
+  }
+
+  .totals .grand {
+    color: var(--text);
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  /* responsive */
+  @media (max-width: 720px) {
+    .hide-sm {
+      display: none;
+    }
+
+    .product-cell img {
+      width: 56px;
+      height: 56px;
+    }
+
+    .cart thead {
+      display: none;
+    }
+
+    .cart tbody tr {
+      display: grid;
+      grid-template-columns: 1fr;
+      row-gap: .6rem;
+      padding: .6rem 0;
+    }
+
+    .cart tbody td {
+      border: 0;
+      padding: .4rem 0;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: .5rem;
+    }
+
+    .summary {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>
+
+<div class="cart-wrap">
+  <div class="card">
+    <div class="cart-title">
+      <h2 style="margin:0;">🛒 Your Cart</h2>
+      <span class="pill">{{ cart|length }} item{{ cart|length|pluralize }}</span>
+    </div>
+
+    {% if cart|length == 0 %}
+    <p style="color:var(--muted); margin: .5rem 0 1rem;">Your cart is empty.</p>
+    <a href="{% url 'catalog:product_list' %}" class="btn btn-accent">Continue shopping</a>
+    {% else %}
+    <table class="cart">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th class="hide-sm">Price</th>
+          <th>Qty</th>
+          <th class="hide-sm">Total</th>
+          <th>Update</th>
+          <th>Remove</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in cart %}
+        <tr>
+          <td>
+            <div class="product-cell">
+              {% if item.product.image %}
+              <a href="{{ item.product.get_absolute_url }}">
+                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+              </a>
+              {% endif %}
+              <div>
+                <a class="name" href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+                <div style="color:var(--muted); font-size:.9rem;">SKU #{{ item.product.id }}</div>
+              </div>
+            </div>
+          </td>
+
+          <td class="price hide-sm">₹{{ item.price }}</td>
+
+          <!-- current quantity only -->
+          <td><span class="qty-badge">{{ item.quantity }}</span></td>
+
+          <td class="total hide-sm">₹{{ item.total_price }}</td>
+
+          <!-- update form in its own column -->
+          <td>
+            <form method="post" action="{% url 'cart:cart_add' item.product.id %}"
+              style="display:flex; gap:.5rem; align-items:center;">
+              {% csrf_token %}
+              {{ item.update_qty_form.quantity }}
+              {{ item.update_qty_form.override }}
+              <button type="submit" class="btn btn-green">Update</button>
+            </form>
+          </td>
+
+          <td>
+            <a class="btn btn-danger" href="{% url 'cart:cart_remove' item.product.id %}">Remove</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- summary row -->
+    <div class="summary">
+      <a href="{% url 'catalog:product_list' %}" class="btn btn-ghost">← Continue shopping</a>
+
+      <div class="totals">
+        <div class="row"><span>Items</span><span>{{ cart|length }}</span></div>
+        <div class="row"><span>Subtotal</span><span>₹{{ cart.get_total_price }}</span></div>
+        <div class="row"><span>Shipping</span><span>₹0</span></div>
+        <div class="row grand"><span>Total</span><span>₹{{ cart.get_total_price }}</span></div>
+      </div>
+
+      <a href="{% url 'orders:checkout' %}" class="btn btn-accent">
+        Proceed to Checkout
+      </a>
+
+
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
