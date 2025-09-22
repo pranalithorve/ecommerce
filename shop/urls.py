@@ -27,7 +27,9 @@ urlpatterns = [
     path("orders/", include("orders.urls"), name="orders"),
     path("cart/", include("cart.urls"), name="cart"),
     path("accounts/", include("accounts.urls", namespace="accounts")),
-    path("account/", include("django.contrib.auth.urls"))   # login/logout
+    path("account/", include("django.contrib.auth.urls")),   # login/logout
+    path("wishlist/", include("wishlist.urls"), name="wishlist"),
+
 ]
 
 if settings.DEBUG == True:
